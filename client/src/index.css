@@ -27,90 +27,64 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
+  --color-cobalt: var(--cobalt);
+  --color-cobalt-light: var(--cobalt-light);
+  --color-cobalt-dim: var(--cobalt-dim);
+  --color-charcoal-deep: var(--charcoal-deep);
+  --color-charcoal-mid: var(--charcoal-mid);
+  --color-charcoal-light: var(--charcoal-light);
+  --color-silver: var(--silver);
+  --color-silver-bright: var(--silver-bright);
 }
 
 :root {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-600);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --radius: 0.65rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.235 0.015 65);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.235 0.015 65);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.235 0.015 65);
-  --secondary: oklch(0.98 0.001 286.375);
-  --secondary-foreground: oklch(0.4 0.015 65);
-  --muted: oklch(0.967 0.001 286.375);
-  --muted-foreground: oklch(0.552 0.016 285.938);
-  --accent: oklch(0.967 0.001 286.375);
-  --accent-foreground: oklch(0.141 0.005 285.823);
+  /* === XSBD Cobalt Command Theme === */
+  --radius: 0.375rem;
+
+  /* Brand Colors */
+  --cobalt: oklch(0.45 0.22 264);          /* #1A56DB */
+  --cobalt-light: oklch(0.60 0.20 264);    /* #3B82F6 */
+  --cobalt-dim: oklch(0.30 0.15 264);      /* darker cobalt */
+
+  --charcoal-deep: oklch(0.10 0.01 264);   /* #0D1117 */
+  --charcoal-mid: oklch(0.18 0.015 264);   /* #1C2333 */
+  --charcoal-light: oklch(0.24 0.015 264); /* #2D3748 */
+
+  --silver: oklch(0.65 0.02 264);          /* #94A3B8 */
+  --silver-bright: oklch(0.92 0.01 264);   /* #E2E8F0 */
+
+  /* Semantic Tokens */
+  --background: oklch(0.10 0.01 264);
+  --foreground: oklch(0.92 0.01 264);
+
+  --card: oklch(0.18 0.015 264);
+  --card-foreground: oklch(0.92 0.01 264);
+
+  --popover: oklch(0.15 0.012 264);
+  --popover-foreground: oklch(0.92 0.01 264);
+
+  --primary: oklch(0.45 0.22 264);
+  --primary-foreground: oklch(0.98 0 0);
+
+  --secondary: oklch(0.24 0.015 264);
+  --secondary-foreground: oklch(0.85 0.01 264);
+
+  --muted: oklch(0.20 0.012 264);
+  --muted-foreground: oklch(0.65 0.02 264);
+
+  --accent: oklch(0.45 0.22 264);
+  --accent-foreground: oklch(0.98 0 0);
+
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.92 0.004 286.32);
-  --input: oklch(0.92 0.004 286.32);
-  --ring: oklch(0.623 0.214 259.815);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.235 0.015 65);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.623 0.214 259.815);
-}
 
-.dark {
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-blue-50);
-  --sidebar-primary: var(--color-blue-500);
-  --sidebar-primary-foreground: var(--color-blue-50);
-  --background: oklch(0.141 0.005 285.823);
-  --foreground: oklch(0.85 0.005 65);
-  --card: oklch(0.21 0.006 285.885);
-  --card-foreground: oklch(0.85 0.005 65);
-  --popover: oklch(0.21 0.006 285.885);
-  --popover-foreground: oklch(0.85 0.005 65);
-  --secondary: oklch(0.24 0.006 286.033);
-  --secondary-foreground: oklch(0.7 0.005 65);
-  --muted: oklch(0.274 0.006 286.033);
-  --muted-foreground: oklch(0.705 0.015 286.067);
-  --accent: oklch(0.274 0.006 286.033);
-  --accent-foreground:  oklch(0.92 0.005 65);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.488 0.243 264.376);
-  --chart-1: var(--color-blue-300);
-  --chart-2: var(--color-blue-500);
-  --chart-3: var(--color-blue-600);
-  --chart-4: var(--color-blue-700);
-  --chart-5: var(--color-blue-800);
-  --sidebar: oklch(0.21 0.006 285.885);
-  --sidebar-foreground: oklch(0.85 0.005 65);
-  --sidebar-accent: oklch(0.274 0.006 286.033);
-  --sidebar-accent-foreground:  oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.488 0.243 264.376);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.45 0.22 264);
+
+  /* Custom easing */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 @layer base {
@@ -119,6 +93,14 @@
   }
   body {
     @apply bg-background text-foreground;
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -134,24 +116,11 @@
 }
 
 @layer components {
-  /**
-   * Custom container utility that centers content and adds responsive padding.
-   *
-   * This overrides Tailwind's default container behavior to:
-   * - Auto-center content (mx-auto)
-   * - Add responsive horizontal padding
-   * - Set max-width for large screens
-   *
-   * Usage: <div className="container">...</div>
-   *
-   * For custom widths, use max-w-* utilities directly:
-   * <div className="max-w-6xl mx-auto px-4">...</div>
-   */
   .container {
     width: 100%;
     margin-left: auto;
     margin-right: auto;
-    padding-left: 1rem; /* 16px - mobile padding */
+    padding-left: 1rem;
     padding-right: 1rem;
   }
 
@@ -162,16 +131,270 @@
 
   @media (min-width: 640px) {
     .container {
-      padding-left: 1.5rem; /* 24px - tablet padding */
+      padding-left: 1.5rem;
       padding-right: 1.5rem;
     }
   }
 
   @media (min-width: 1024px) {
     .container {
-      padding-left: 2rem; /* 32px - desktop padding */
+      padding-left: 2rem;
       padding-right: 2rem;
-      max-width: 1280px; /* Standard content width */
+      max-width: 1280px;
     }
+  }
+
+  /* === XSBD Custom Components === */
+
+  /* Cobalt vertical accent line */
+  .cobalt-accent {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+  .cobalt-accent::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: oklch(0.45 0.22 264);
+    border-radius: 2px;
+  }
+
+  /* Hex grid texture overlay */
+  .hex-texture {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0-2l26-15V18L28 2 2 18v31l26 15z' fill='%231A56DB' fill-opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  /* Card hover effect */
+  .xsbd-card {
+    border: 1px solid oklch(1 0 0 / 8%);
+    background: oklch(0.18 0.015 264);
+    transition: all 200ms var(--ease-out);
+    position: relative;
+    overflow: hidden;
+  }
+  .xsbd-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: oklch(0.45 0.22 264);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 200ms var(--ease-out);
+  }
+  .xsbd-card:hover {
+    border-color: oklch(1 0 0 / 16%);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px oklch(0 0 0 / 40%);
+  }
+  .xsbd-card:hover::before {
+    transform: scaleX(1);
+  }
+
+  /* Primary button */
+  .btn-cobalt {
+    background: oklch(0.45 0.22 264);
+    color: oklch(0.98 0 0);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition: all 160ms var(--ease-out);
+    border: 1px solid transparent;
+  }
+  .btn-cobalt:hover {
+    background: oklch(0.55 0.22 264);
+    box-shadow: 0 0 20px oklch(0.45 0.22 264 / 40%);
+  }
+  .btn-cobalt:active {
+    transform: scale(0.97);
+  }
+
+  /* Ghost button */
+  .btn-ghost-cobalt {
+    background: transparent;
+    color: oklch(0.92 0.01 264);
+    border: 1px solid oklch(1 0 0 / 20%);
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600;
+    transition: all 160ms var(--ease-out);
+  }
+  .btn-ghost-cobalt:hover {
+    border-color: oklch(0.45 0.22 264);
+    color: oklch(0.60 0.20 264);
+  }
+  .btn-ghost-cobalt:active {
+    transform: scale(0.97);
+  }
+
+  /* Section heading style */
+  .section-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: oklch(0.60 0.20 264);
+  }
+
+  /* Duotone image overlay — enforce cobalt-charcoal discipline */
+  .img-duotone {
+    position: relative;
+    overflow: hidden;
+  }
+  .img-duotone img {
+    filter: grayscale(60%) contrast(1.1);
+    transition: filter 300ms var(--ease-out);
+  }
+  .img-duotone:hover img {
+    filter: grayscale(30%) contrast(1.1);
+  }
+  .img-duotone::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      oklch(0.45 0.22 264 / 15%) 0%,
+      transparent 60%
+    );
+    pointer-events: none;
+    mix-blend-mode: color;
+  }
+
+  /* Asymmetric offset card */
+  .offset-card {
+    position: relative;
+  }
+  .offset-card::before {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: 4px;
+    bottom: 4px;
+    border: 1px solid oklch(0.45 0.22 264 / 20%);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* Command grid line */
+  .cmd-grid {
+    background-image:
+      linear-gradient(oklch(0.45 0.22 264 / 4%) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(0.45 0.22 264 / 4%) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* Scan line hover effect */
+  .scan-effect {
+    position: relative;
+    overflow: hidden;
+  }
+  .scan-effect::after {
+    content: '';
+    position: absolute;
+    top: -100%;
+    left: 0;
+    right: 0;
+    height: 40%;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      oklch(0.45 0.22 264 / 5%),
+      transparent
+    );
+    transition: top 400ms var(--ease-out);
+  }
+  .scan-effect:hover::after {
+    top: 120%;
+  }
+
+  /* Glow text */
+  .text-cobalt-glow {
+    color: oklch(0.60 0.20 264);
+    text-shadow: 0 0 20px oklch(0.45 0.22 264 / 50%);
+  }
+
+  /* Divider with cobalt accent */
+  .cobalt-divider {
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      oklch(0.45 0.22 264 / 50%),
+      transparent
+    );
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: oklch(0.10 0.01 264);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(0.30 0.15 264);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: oklch(0.45 0.22 264);
+  }
+}
+
+/* Animations */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cobaltPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 oklch(0.45 0.22 264 / 30%);
+  }
+  50% {
+    box-shadow: 0 0 0 8px oklch(0.45 0.22 264 / 0%);
+  }
+}
+
+@keyframes scanLine {
+  0% { top: -100%; }
+  100% { top: 120%; }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s var(--ease-out) both;
+}
+
+.animate-slide-in-left {
+  animation: slideInLeft 0.4s var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .motion-safe\:animate-fade-in-up {
+    animation: fadeInUp 0.5s var(--ease-out) both;
   }
 }
