@@ -217,24 +217,18 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {/* Logo */}
             <Link href="/">
               <a className="flex items-center gap-3 group">
-                <div
-                  className="flex items-center justify-center transition-all duration-200 group-hover:scale-105"
-                  style={{
-                    width: "32px",
-                    height: "32px",
-                    background: "oklch(0.45 0.22 264)",
-                    clipPath: "polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)",
-                  }}
-                >
-                  <span style={{ color: "white", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 900, fontSize: "0.75rem", letterSpacing: "-0.05em" }}>XS</span>
-                </div>
+                <img
+                  src="/manus-storage/xsbd-logo_67ca959a.png"
+                  alt="XSBD"
+                  className="h-8 w-auto transition-all duration-200 group-hover:scale-105"
+                />
                 <span
                   className="font-bold tracking-tight"
                   style={{
-                    fontFamily: "'Space Grotesk', sans-serif",
+                    fontFamily: "'Noto Serif', serif",
                     fontSize: "1.125rem",
                     color: "oklch(0.92 0.01 264)",
-                    letterSpacing: "-0.02em",
+                    letterSpacing: "-0.01em",
                   }}
                 >
                   XSBD
@@ -387,25 +381,19 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             {/* Brand */}
             <div className="md:col-span-1">
               <div className="flex items-center gap-3 mb-4">
-                <div
-                  className="flex items-center justify-center"
-                  style={{
-                    width: "32px",
-                    height: "32px",
-                    background: "oklch(0.45 0.22 264)",
-                    clipPath: "polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%)",
-                  }}
-                >
-                  <span style={{ color: "white", fontFamily: "'Space Grotesk', sans-serif", fontWeight: 900, fontSize: "0.75rem", letterSpacing: "-0.05em" }}>XS</span>
-                </div>
+                <img
+                  src="/manus-storage/xsbd-logo_67ca959a.png"
+                  alt="XSBD"
+                  className="h-8 w-auto"
+                />
                 <span
                   className="font-bold"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif", color: "oklch(0.92 0.01 264)", fontSize: "1.125rem" }}
+                  style={{ fontFamily: "'Noto Serif', serif", color: "oklch(0.92 0.01 264)", fontSize: "1.125rem" }}
                 >
                   XSBD
                 </span>
               </div>
-              <p style={{ color: "oklch(0.55 0.02 264)", fontSize: "0.875rem", fontFamily: "'Inter', sans-serif", lineHeight: 1.7 }}>
+              <p style={{ color: "oklch(0.55 0.02 264)", fontSize: "0.875rem", fontFamily: "'Noto Sans', sans-serif", lineHeight: 1.7 }}>
                 게임을 만드는 사람들이<br />세상을 바꾼다.
               </p>
             </div>

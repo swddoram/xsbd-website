@@ -396,25 +396,34 @@ function InvestorContact() {
                 >
                   {label}
                 </div>
-                <a
-                  href={`mailto:${email}`}
-                  style={{ color: "oklch(0.60 0.20 264)", fontFamily: "'JetBrains Mono', monospace", fontSize: "0.875rem" }}
+                <button
+                  onClick={() => window.location.href = `mailto:${email}`}
+                  style={{
+                    color: "oklch(0.60 0.20 264)",
+                    fontFamily: "'JetBrains Mono', monospace",
+                    fontSize: "0.875rem",
+                    background: "none",
+                    border: "none",
+                    cursor: "pointer",
+                    padding: 0,
+                    transition: "color 150ms",
+                  }}
                   onMouseEnter={(e) => (e.currentTarget.style.color = "oklch(0.75 0.20 264)")}
                   onMouseLeave={(e) => (e.currentTarget.style.color = "oklch(0.60 0.20 264)")}
                 >
                   {email}
-                </a>
+                </button>
               </div>
             ))}
           </div>
-          <a
-            href="mailto:invest@xsbd.dev"
+          <button
+            onClick={() => window.location.href = "mailto:invest@xsbd.dev"}
             className="inline-flex items-center gap-2 px-6 py-3 rounded font-semibold btn-cobalt"
             style={{ fontFamily: "'Space Grotesk', sans-serif" }}
           >
             문의 이메일 보내기
             <ArrowRight size={16} />
-          </a>
+          </button>
         </div>
       </div>
     </section>

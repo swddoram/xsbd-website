@@ -93,14 +93,14 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Noto Sans', sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Noto Serif', serif;
     font-weight: 700;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -162,9 +162,9 @@
     border-radius: 2px;
   }
 
-  /* Hex grid texture overlay */
+  /* Hex grid texture overlay - removed for simplicity */
   .hex-texture {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zm0-2l26-15V18L28 2 2 18v31l26 15z' fill='%231A56DB' fill-opacity='0.04'/%3E%3C/svg%3E");
+    display: none;
   }
 
   /* Card hover effect */
@@ -200,7 +200,7 @@
   .btn-cobalt {
     background: oklch(0.45 0.22 264);
     color: oklch(0.98 0 0);
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Noto Serif', serif;
     font-weight: 600;
     letter-spacing: 0.01em;
     transition: all 160ms var(--ease-out);
@@ -208,7 +208,6 @@
   }
   .btn-cobalt:hover {
     background: oklch(0.55 0.22 264);
-    box-shadow: 0 0 20px oklch(0.45 0.22 264 / 40%);
   }
   .btn-cobalt:active {
     transform: scale(0.97);
@@ -219,7 +218,7 @@
     background: transparent;
     color: oklch(0.92 0.01 264);
     border: 1px solid oklch(1 0 0 / 20%);
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Noto Serif', serif;
     font-weight: 600;
     transition: all 160ms var(--ease-out);
   }
@@ -233,102 +232,51 @@
 
   /* Section heading style */
   .section-label {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: 'Noto Sans', sans-serif;
     font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: oklch(0.60 0.20 264);
   }
 
-  /* Duotone image overlay — enforce cobalt-charcoal discipline */
+  /* Duotone image overlay — removed for simplicity */
   .img-duotone {
     position: relative;
     overflow: hidden;
   }
   .img-duotone img {
-    filter: grayscale(60%) contrast(1.1);
-    transition: filter 300ms var(--ease-out);
+    transition: opacity 200ms var(--ease-out);
   }
   .img-duotone:hover img {
-    filter: grayscale(30%) contrast(1.1);
-  }
-  .img-duotone::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      135deg,
-      oklch(0.45 0.22 264 / 15%) 0%,
-      transparent 60%
-    );
-    pointer-events: none;
-    mix-blend-mode: color;
+    opacity: 0.9;
   }
 
-  /* Asymmetric offset card */
+  /* Asymmetric offset card — removed for simplicity */
   .offset-card {
     position: relative;
   }
-  .offset-card::before {
-    content: '';
-    position: absolute;
-    top: -4px;
-    left: -4px;
-    right: 4px;
-    bottom: 4px;
-    border: 1px solid oklch(0.45 0.22 264 / 20%);
-    border-radius: inherit;
-    pointer-events: none;
-  }
 
-  /* Command grid line */
+  /* Command grid line — removed for simplicity */
   .cmd-grid {
-    background-image:
-      linear-gradient(oklch(0.45 0.22 264 / 4%) 1px, transparent 1px),
-      linear-gradient(90deg, oklch(0.45 0.22 264 / 4%) 1px, transparent 1px);
-    background-size: 40px 40px;
+    display: none;
   }
 
-  /* Scan line hover effect */
+  /* Scan line hover effect — removed for simplicity */
   .scan-effect {
     position: relative;
     overflow: hidden;
   }
-  .scan-effect::after {
-    content: '';
-    position: absolute;
-    top: -100%;
-    left: 0;
-    right: 0;
-    height: 40%;
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      oklch(0.45 0.22 264 / 5%),
-      transparent
-    );
-    transition: top 400ms var(--ease-out);
-  }
-  .scan-effect:hover::after {
-    top: 120%;
-  }
 
-  /* Glow text */
+  /* Glow text — removed for simplicity */
   .text-cobalt-glow {
     color: oklch(0.60 0.20 264);
-    text-shadow: 0 0 20px oklch(0.45 0.22 264 / 50%);
   }
 
   /* Divider with cobalt accent */
   .cobalt-divider {
     height: 1px;
-    background: linear-gradient(
-      to right,
-      transparent,
-      oklch(0.45 0.22 264 / 50%),
-      transparent
-    );
+    background: oklch(0.45 0.22 264 / 30%);
   }
 
   /* Scrollbar styling */
