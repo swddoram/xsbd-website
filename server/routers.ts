@@ -5,9 +5,12 @@ import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
 import { z } from "zod";
 import fs from "fs/promises";
 import path from "path";
+import { getDb, saveProducts, saveCases, saveInsights, saveInvestorInfo } from "./db";
+import { adminCredentials } from "../drizzle/schema";
+import { eq } from "drizzle-orm";
+import crypto from "crypto";
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
@@ -17,6 +20,73 @@ export const appRouter = router({
       return {
         success: true,
       } as const;
+    }),
+  }),
+
+  // 관리자 인증 API
+  admin: router({
+    // 관리자 로그인
+    login: publicProcedure
+      .input(z.object({
+        username: z.string().min(1),
+        password: z.string().min(1),
+      }))
+      .mutation(async ({ input, ctx }) => {
+        try {
+          const db = await getDb();
+          if (!db) throw new Error("Database not available");
+
+          // 관리자 자격증명 조회
+          const admin = await db
+            .select()
+            .from(adminCredentials)
+            .where(eq(adminCredentials.username, input.username))
+            .limit(1);
+
+          if (admin.length === 0 || admin[0].isActive === 0) {
+            throw new Error("Invalid credentials");
+          }
+
+          // 비밀번호 검증
+          const passwordHash = crypto
+            .createHash("sha256")
+            .update(input.password)
+            .digest("hex");
+
+          if (admin[0].passwordHash !== passwordHash) {
+            throw new Error("Invalid credentials");
+          }
+
+          // 세션에 관리자 정보 저장
+          ctx.res.cookie("admin_token", JSON.stringify({ username: input.username, timestamp: Date.now() }), {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+            maxAge: 24 * 60 * 60 * 1000, // 24시간
+          });
+
+          return {
+            success: true,
+            message: "Admin login successful",
+          };
+        } catch (error) {
+          console.error("Admin login failed:", error);
+          throw new Error("Login failed");
+        }
+      }),
+
+    // 관리자 로그아웃
+    logout: publicProcedure.mutation(({ ctx }) => {
+      ctx.res.clearCookie("admin_token");
+      return { success: true };
+    }),
+
+    // 관리자 상태 확인
+    status: publicProcedure.query(({ ctx }) => {
+      const adminToken = ctx.req.cookies?.admin_token;
+      return {
+        isAdmin: !!adminToken,
+      };
     }),
   }),
 
@@ -55,6 +125,54 @@ export const appRouter = router({
         } catch (error) {
           console.error("Upload failed:", error);
           throw new Error("Upload failed");
+        }
+      }),
+
+    // 제품 저장
+    saveProducts: publicProcedure
+      .input(z.array(z.any()))
+      .mutation(async ({ input }) => {
+        try {
+          await saveProducts(input);
+          return { success: true };
+        } catch (error) {
+          throw new Error("Failed to save products");
+        }
+      }),
+
+    // 사례연구 저장
+    saveCases: publicProcedure
+      .input(z.array(z.any()))
+      .mutation(async ({ input }) => {
+        try {
+          await saveCases(input);
+          return { success: true };
+        } catch (error) {
+          throw new Error("Failed to save cases");
+        }
+      }),
+
+    // 인사이트 저장
+    saveInsights: publicProcedure
+      .input(z.array(z.any()))
+      .mutation(async ({ input }) => {
+        try {
+          await saveInsights(input);
+          return { success: true };
+        } catch (error) {
+          throw new Error("Failed to save insights");
+        }
+      }),
+
+    // 투자자 정보 저장
+    saveInvestorInfo: publicProcedure
+      .input(z.any())
+      .mutation(async ({ input }) => {
+        try {
+          await saveInvestorInfo(input);
+          return { success: true };
+        } catch (error) {
+          throw new Error("Failed to save investor info");
         }
       }),
   }),

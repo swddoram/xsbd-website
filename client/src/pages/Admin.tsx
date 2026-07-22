@@ -1,44 +1,85 @@
 // 관리자 콘텐츠 편집 페이지
 // JSON 기반 간단한 콘텐츠 관리
 
-import { useState, useEffect } from "react";
-import { useAuth } from "@/_core/hooks/useAuth";
+import { useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Upload, Save, X, Edit2, Trash2 } from "lucide-react";
+import { Upload, Save, X, Edit2, Trash2, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import { PRODUCTS, CASE_STUDIES, INSIGHTS, INVESTOR_INFO } from "@/lib/data";
+import { trpc } from "@/lib/trpc";
 
 export default function Admin() {
-  const { user, isAuthenticated } = useAuth();
   const [, navigate] = useLocation();
   const [activeTab, setActiveTab] = useState("products");
+  const [isAdminLoggedIn, setIsAdminLoggedIn] = useState(false);
+  const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
+
+  // 관리자 로그인 상태 확인
+  const statusQuery = trpc.admin.status.useQuery(undefined);
   
+  if (statusQuery.data && isCheckingAdmin) {
+    setIsAdminLoggedIn(statusQuery.data.isAdmin);
+    setIsCheckingAdmin(false);
+  }
+  
+  if (statusQuery.isError && isCheckingAdmin) {
+    setIsCheckingAdmin(false);
+  }
+
+  const adminLogoutMutation = trpc.admin.logout.useMutation({
+    onSuccess: () => {
+      setIsAdminLoggedIn(false);
+      toast.success("로그아웃 되었습니다");
+      navigate("/");
+    },
+  });
+
   // 상태 관리
   const [products, setProducts] = useState(PRODUCTS);
   const [cases, setCases] = useState(CASE_STUDIES);
   const [insights, setInsights] = useState(INSIGHTS);
   const [investorInfo, setInvestorInfo] = useState(INVESTOR_INFO);
-  
+
   const [editingProduct, setEditingProduct] = useState<any>(null);
   const [editingCase, setEditingCase] = useState<any>(null);
   const [editingInsight, setEditingInsight] = useState<any>(null);
+
+  // 데이터 저장 뮤테이션
+  const saveProductsMutation = trpc.content.saveProducts.useMutation();
+  const saveCasesMutation = trpc.content.saveCases.useMutation();
+  const saveInsightsMutation = trpc.content.saveInsights.useMutation();
+  const saveInvestorInfoMutation = trpc.content.saveInvestorInfo.useMutation();
   const [editingInvestor, setEditingInvestor] = useState<any>(null);
-  
+
   const [uploading, setUploading] = useState(false);
 
-  // 관리자 권한 확인
-  if (!isAuthenticated || user?.role !== "admin") {
+  // 로딩 중
+  if (isCheckingAdmin) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Card className="p-8">
+          <p className="text-muted-foreground">로딩 중...</p>
+        </Card>
+      </div>
+    );
+  }
+
+  // 관리자 로그인 필요
+  if (!isAdminLoggedIn) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Card className="p-8 max-w-md">
-          <h1 className="text-2xl font-bold mb-4">접근 거부</h1>
-          <p className="text-muted-foreground mb-6">관리자만 접근할 수 있습니다.</p>
-          <Button onClick={() => navigate("/")} className="w-full">
+          <h1 className="text-2xl font-bold mb-4">관리자 접근</h1>
+          <p className="text-muted-foreground mb-6">관리자 대시보드에 접근하려면 로그인이 필요합니다.</p>
+          <Button onClick={() => navigate("/admin-login")} className="w-full mb-2">
+            관리자 로그인
+          </Button>
+          <Button variant="outline" onClick={() => navigate("/")} className="w-full">
             홈으로 돌아가기
           </Button>
         </Card>
@@ -69,17 +110,17 @@ export default function Admin() {
 
   // ─── 제품 관리 ───────────────────────────────────────────────────────────
   const handleSaveProduct = () => {
+    let updatedProducts;
     if (!editingProduct.name || !editingProduct.description) {
       toast.error("필수 항목을 입력해주세요");
       return;
     }
 
     if (editingProduct.id && products.find(p => p.id === editingProduct.id)) {
-      // 기존 제품 수정
       setProducts(products.map(p => p.id === editingProduct.id ? editingProduct : p));
+      setProducts(updatedProducts);
       toast.success("제품이 수정되었습니다");
     } else {
-      // 새 제품 추가
       const newProduct = {
         ...editingProduct,
         id: editingProduct.id || `product-${Date.now()}`,
@@ -88,6 +129,9 @@ export default function Admin() {
       toast.success("새 제품이 추가되었습니다");
     }
     setEditingProduct(null);
+    
+    // 데이터 저장
+    saveProductsMutation.mutate(updatedProducts || products);
   };
 
   const handleDeleteProduct = (id: string) => {
@@ -159,9 +203,18 @@ export default function Admin() {
       <div className="container py-12">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-4xl font-bold">관리자 대시보드</h1>
-          <Button variant="outline" onClick={() => navigate("/")}>
-            사이트로 돌아가기
-          </Button>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => navigate("/")}>
+              사이트로 돌아가기
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => adminLogoutMutation.mutate()}
+            >
+              <LogOut size={16} className="mr-2" />
+              로그아웃
+            </Button>
+          </div>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
