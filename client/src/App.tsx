@@ -10,8 +10,9 @@ import CaseStudies from "./pages/CaseStudies";
 import Insights from "./pages/Insights";
 import Investor from "./pages/Investor";
 import InsightDetail from "./pages/InsightDetail";
-
+import Admin from "./pages/Admin";
 function Router() {
+  // make sure to consider if you need authentication for certain routes
   return (
     <Switch>
       <Route path="/" component={Home} />
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/insights" component={Insights} />
       <Route path="/insights/:id" component={InsightDetail} />
       <Route path="/investor" component={Investor} />
+      <Route path="/admin" component={Admin} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>

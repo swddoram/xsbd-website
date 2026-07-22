@@ -240,8 +240,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <nav className="hidden md:flex items-center gap-1">
               {NAV_ITEMS.map((item) => (
                 <Link key={item.href} href={item.href}>
-                  <a
-                    className="px-4 py-2 rounded text-sm font-medium transition-colors relative"
+                  <div
+                    className="px-4 py-2 rounded text-sm font-medium transition-colors relative cursor-pointer"
                     style={{
                       fontFamily: "'Inter', sans-serif",
                       color: location === item.href ? "oklch(0.60 0.20 264)" : "oklch(0.75 0.015 264)",
@@ -260,7 +260,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                         style={{ background: "oklch(0.45 0.22 264)" }}
                       />
                     )}
-                  </a>
+                  </div>
                 </Link>
               ))}
             </nav>
@@ -298,12 +298,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
               {/* CTA */}
               <Link href="/products">
-                <a
-                  className="hidden md:block px-4 py-1.5 rounded text-sm font-semibold transition-all btn-cobalt"
-                  style={{ fontFamily: "'Space Grotesk', sans-serif" }}
+                <div
+                  className="hidden md:block px-4 py-1.5 rounded text-sm font-semibold transition-all btn-cobalt cursor-pointer"
+                  style={{ fontFamily: "'Noto Serif', serif" }}
                 >
                   제품 탐색
-                </a>
+                </div>
               </Link>
 
               {/* Mobile Menu Toggle */}
@@ -330,8 +330,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <div className="container py-4 flex flex-col gap-1">
               {NAV_ITEMS.map((item) => (
                 <Link key={item.href} href={item.href}>
-                  <a
-                    className="flex items-center justify-between px-4 py-3 rounded"
+                  <div
+                    className="flex items-center justify-between px-4 py-3 rounded cursor-pointer"
                     style={{
                       color: location === item.href ? "oklch(0.60 0.20 264)" : "oklch(0.85 0.01 264)",
                       background: location === item.href ? "oklch(0.45 0.22 264 / 10%)" : "transparent",
@@ -341,7 +341,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   >
                     {item.label}
                     <ChevronRight size={16} />
-                  </a>
+                  </div>
                 </Link>
               ))}
               <button

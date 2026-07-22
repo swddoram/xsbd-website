@@ -364,3 +364,8 @@ export const STATS = [
   { value: "50+", label: "동아리 멤버" },
   { value: "2", label: "수상 경력" },
 ];
+
+export const INVESTOR_INFO = {
+  about: "XSBD는 차세대 게임 경험을 설계하는 게임 개발 동아리입니다. 혁신적인 기술과 창의적 비전으로 디지털 세계를 재정의합니다.",
+  contact: "contact@xsbd.dev",
+};
