@@ -1,7 +1,7 @@
 // 관리자 콘텐츠 편집 페이지
 // JSON 기반 간단한 콘텐츠 관리
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -20,22 +20,29 @@ export default function Admin() {
   const [isCheckingAdmin, setIsCheckingAdmin] = useState(true);
 
   // 관리자 로그인 상태 확인
-  const statusQuery = trpc.admin.status.useQuery(undefined);
+  const statusQuery = trpc.admin.status.useQuery(undefined, {
+    refetchInterval: 5000, // 5초마다 상태 확인
+  });
   
-  if (statusQuery.data && isCheckingAdmin) {
-    setIsAdminLoggedIn(statusQuery.data.isAdmin);
-    setIsCheckingAdmin(false);
-  }
+  useEffect(() => {
+    if (statusQuery.data) {
+      setIsAdminLoggedIn(statusQuery.data.isAdmin);
+      setIsCheckingAdmin(false);
+    }
+  }, [statusQuery.data]);
   
-  if (statusQuery.isError && isCheckingAdmin) {
-    setIsCheckingAdmin(false);
-  }
+  useEffect(() => {
+    if (statusQuery.isError) {
+      setIsCheckingAdmin(false);
+    }
+  }, [statusQuery.isError])
 
   const adminLogoutMutation = trpc.admin.logout.useMutation({
     onSuccess: () => {
       setIsAdminLoggedIn(false);
       toast.success("로그아웃 되었습니다");
-      navigate("/");
+      // 로그인 페이지로 리다이렉트
+      navigate("/admin-login");
     },
   });
 
@@ -210,9 +217,10 @@ export default function Admin() {
             <Button
               variant="destructive"
               onClick={() => adminLogoutMutation.mutate()}
+              disabled={adminLogoutMutation.isPending}
             >
               <LogOut size={16} className="mr-2" />
-              로그아웃
+              {adminLogoutMutation.isPending ? "로그아웃 중..." : "로그아웃"}
             </Button>
           </div>
         </div>

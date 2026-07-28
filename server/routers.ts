@@ -47,30 +47,36 @@ export const appRouter = router({
             throw new Error("Invalid credentials");
           }
 
-          // 비밀번호 검증
-          const passwordHash = crypto
-            .createHash("sha256")
-            .update(input.password)
-            .digest("hex");
+          // 비밀번호 검증 (salt:hash 형식)
+          const [salt, storedHash] = admin[0].passwordHash.split(':');
+          if (!salt || !storedHash) {
+            throw new Error("Invalid credentials");
+          }
 
-          if (admin[0].passwordHash !== passwordHash) {
+          const calculatedHash = crypto
+            .pbkdf2Sync(input.password, salt, 1000, 64, 'sha512')
+            .toString('hex');
+
+          if (storedHash !== calculatedHash) {
             throw new Error("Invalid credentials");
           }
 
           // 세션에 관리자 정보 저장
+          console.log('[Admin Login] Setting admin_token for user:', input.username);
           ctx.res.cookie("admin_token", JSON.stringify({ username: input.username, timestamp: Date.now() }), {
             httpOnly: true,
             secure: true,
             sameSite: "none",
             maxAge: 24 * 60 * 60 * 1000, // 24시간
           });
+          console.log('[Admin Login] Cookie set successfully');
 
           return {
             success: true,
             message: "Admin login successful",
           };
         } catch (error) {
-          console.error("Admin login failed:", error);
+          console.error("[Admin Login] Login failed:", error);
           throw new Error("Login failed");
         }
       }),
@@ -84,6 +90,7 @@ export const appRouter = router({
     // 관리자 상태 확인
     status: publicProcedure.query(({ ctx }) => {
       const adminToken = ctx.req.cookies?.admin_token;
+      console.log('[Admin Status] adminToken:', !!adminToken, 'cookies:', Object.keys(ctx.req.cookies || {}));
       return {
         isAdmin: !!adminToken,
       };

@@ -302,7 +302,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
                   className="hidden md:block px-4 py-1.5 rounded text-sm font-semibold transition-all btn-cobalt cursor-pointer"
                   style={{ fontFamily: "'Noto Serif', serif" }}
                 >
-                  제품 탐색
+                  내용 검색
                 </div>
               </Link>
 
