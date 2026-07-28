@@ -9,6 +9,7 @@ import { getDb, saveProducts, saveCases, saveInsights, saveInvestorInfo } from "
 import { adminCredentials } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
 import crypto from "crypto";
+import { fetchProjects, fetchProjectDetail } from "./_core/github";
 
 export const appRouter = router({
   system: systemRouter,
@@ -180,6 +181,51 @@ export const appRouter = router({
           return { success: true };
         } catch (error) {
           throw new Error("Failed to save investor info");
+        }
+      }),
+  }),
+
+  // GitHub 크롤링 API
+  github: router({
+    // 프로젝트 목록 가져오기
+    getProjects: publicProcedure
+      .input(z.void())
+      .query(async () => {
+        try {
+          const projects = await fetchProjects();
+          return {
+            success: true,
+            data: projects,
+          };
+        } catch (error) {
+          console.error('[API] Failed to get projects:', error);
+          return {
+            success: false,
+            data: [],
+            error: 'Failed to fetch projects from GitHub',
+          };
+        }
+      }),
+
+    // 프로젝트 상세 내용 가져오기 (README.md 전체)
+    getProjectDetail: publicProcedure
+      .input(z.object({
+        repoName: z.string(),
+      }))
+      .query(async ({ input }) => {
+        try {
+          const readmeContent = await fetchProjectDetail(input.repoName);
+          return {
+            success: true,
+            data: readmeContent,
+          };
+        } catch (error) {
+          console.error('[API] Failed to get project detail:', error);
+          return {
+            success: false,
+            data: '',
+            error: 'Failed to fetch project details from GitHub',
+          };
         }
       }),
   }),

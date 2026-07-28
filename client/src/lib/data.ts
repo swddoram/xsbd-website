@@ -356,6 +356,8 @@ export const NAV_ITEMS = [
   { label: "사례 연구", href: "/case-studies" },
   { label: "인사이트", href: "/insights" },
   { label: "투자자/언론", href: "/investor" },
+  { label: "Test", href: "/test" },
+
 ];
 
 export const STATS = [
