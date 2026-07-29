@@ -60,7 +60,7 @@ export default function Test() {
         }
         if (sortBy === 'created') {
             // 생성 날짜 오래된 순 (오름차순)
-            return new Date(a.lastUpdated).getTime() - new Date(b.lastUpdated).getTime();
+            return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
         }
         return 0;
     });
@@ -111,7 +111,7 @@ export default function Test() {
                                 <span>
                                     {sortBy === 'pushed' && '📅 패치순'}
                                     {sortBy === 'stars' && '⭐ 인기순'}
-                                    {sortBy === 'created' && '🆕 최신순'}
+                                    {sortBy === 'created' && '🕐 등록순'}
                                 </span>
                                 <span>▼</span>
                             </button>
@@ -194,7 +194,7 @@ export default function Test() {
                                         onMouseEnter={(e) => sortBy !== 'created' && (e.currentTarget.style.background = 'oklch(0.24 0.015 264)')}
                                         onMouseLeave={(e) => (e.currentTarget.style.background = sortBy === 'created' ? 'oklch(0.45 0.22 264)' : 'transparent')}
                                     >
-                                        🆕 최신순
+                                        🕐 등록순
                                     </button>
                                 </div>
                             )}
@@ -282,6 +282,9 @@ export default function Test() {
                                         </div>
 
                                         <div className="flex justify-between items-center text-xs">
+                                            <span style={{ color: 'oklch(0.55 0.02 264)' }}>
+                                                🕐 {project.createdAt}
+                                            </span>
                                             <span style={{ color: 'oklch(0.55 0.02 264)' }}>
                                                 📅 {project.lastUpdated}
                                             </span>

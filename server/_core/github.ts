@@ -163,6 +163,7 @@ interface Repository {
     login: string;
   };
   pushed_at: string;
+  created_at: string;
   stargazers_count: number;
   archived: boolean
 }
@@ -174,6 +175,7 @@ interface ProjectCard {
   repositoryUrl: string;
   readmePreview: string; // README.md 앞 10글자
   lastUpdated: string;
+  createdAt: string;
   stars: number;
   image: string | null;        // ← 이 줄 추가!
   videoEmbed: string | null;   // ← 이 줄 추가!
@@ -299,6 +301,7 @@ function repositoryToCard(repo: Repository): ProjectCard {
     repositoryUrl: repo.html_url,
     readmePreview: '', // 나중에 채워짐
     lastUpdated: new Date(repo.pushed_at).toISOString().split('T')[0],
+    createdAt: new Date(repo.created_at).toISOString().split('T')[0], 
     stars: repo.stargazers_count,
     image: null,
     videoEmbed: null,
