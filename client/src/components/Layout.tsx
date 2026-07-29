@@ -218,7 +218,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <Link href="/">
               <a className="flex items-center gap-3 group">
                 <img
-                  src="/manus-storage/xsbd-logo_67ca959a.png"
+                  src="/logo/xsbd-logo.png"
                   alt="XSBD"
                   className="h-8 w-auto transition-all duration-200 group-hover:scale-105"
                 />
@@ -382,7 +382,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <div className="md:col-span-1">
               <div className="flex items-center gap-3 mb-4">
                 <img
-                  src="/manus-storage/xsbd-logo_67ca959a.png"
+                  src="/logo/xsbd-logo.png"
                   alt="XSBD"
                   className="h-8 w-auto"
                 />

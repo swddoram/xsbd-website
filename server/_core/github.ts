@@ -19,7 +19,139 @@
 const GITHUB_USERNAME = 'swddoram';       // ← 대상 관리자 계정명 
 const ENABLE_REPO_FILTER = false;          // 필터링 활성화 여부 (true/false)
 const REPO_FILTER_PATTERN = 'xsbd-';      // 필터링할 리포지토리 이름 패턴
+
 // ═══════════════════════════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 🎬 YAML 파싱 및 이미지/영상 처리
+// ═══════════════════════════════════════════════════════════════════════════
+
+interface FrontMatter {
+  title?: string;
+  description?: string;
+  thumbnail?: string;
+  video?: string;
+}
+
+/**
+ * YAML 프론트매터 파싱
+ * ---
+ * title: "..."
+ * video: "https://..."
+ * thumbnail: "./images/..."
+ * ---
+ */
+function parseFrontMatter(content: string): FrontMatter {
+  const frontMatterRegex = /^---\n([\s\S]*?)\n---/;
+  const match = content.match(frontMatterRegex);
+
+  if (!match) return {};
+
+  const yaml = match[1];
+  const meta: FrontMatter = {};
+
+  const titleMatch = yaml.match(/title:\s*"([^"]*)"/);
+  if (titleMatch) meta.title = titleMatch[1];
+
+  const descMatch = yaml.match(/description:\s*"([^"]*)"/);
+  if (descMatch) meta.description = descMatch[1];
+
+  const thumbnailMatch = yaml.match(/thumbnail:\s*"([^"]*)"/);
+  if (thumbnailMatch) meta.thumbnail = thumbnailMatch[1];
+
+  const videoMatch = yaml.match(/video:\s*"([^"]*)"/);
+  if (videoMatch) meta.video = videoMatch[1];
+
+  return meta;
+}
+
+/**
+ * YouTube URL에서 영상 ID 추출
+ * https://www.youtube.com/watch?v=ID → ID
+ * https://youtu.be/ID → ID
+ */
+function extractYouTubeId(url: string): string | null {
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/,
+    /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+  ];
+
+  for (const pattern of patterns) {
+    const match = url.match(pattern);
+    if (match) return match[1];
+  }
+
+  return null;
+}
+
+/**
+ * YouTube URL을 임베드 형식으로 변환
+ * https://www.youtube.com/watch?v=ID → https://www.youtube.com/embed/ID
+ */
+function convertToEmbedUrl(videoUrl: string): string | null {
+  const youtubeId = extractYouTubeId(videoUrl);
+  if (!youtubeId) return null;
+
+  return `https://www.youtube.com/embed/${youtubeId}`;
+}
+
+/**
+ * YouTube ID에서 썸네일 URL 생성
+ * (카드에 표시할 미리보기 이미지)
+ */
+function getYouTubeThumbnail(videoUrl: string): string | null {
+  const youtubeId = extractYouTubeId(videoUrl);
+  if (!youtubeId) return null;
+
+  return `https://img.youtube.com/vi/${youtubeId}/0.jpg`;
+}
+
+/**
+ * 상대 경로를 절대 GitHub 경로로 변환
+ * ./images/photo.png → https://raw.githubusercontent.com/.../images/photo.png
+ */
+function convertToGitHubUrl(relativePath: string, username: string, repoName: string): string {
+  if (!relativePath) return '';
+
+  // 이미 절대 경로면 그대로 반환
+  if (relativePath.startsWith('http://') || relativePath.startsWith('https://')) {
+    return relativePath;
+  }
+
+  // 상대 경로면 GitHub 절대 경로로 변환
+  const cleanPath = relativePath.replace(/^\.\//, '');
+  return `https://raw.githubusercontent.com/${username}/${repoName}/main/${cleanPath}`;
+}
+
+/**
+ * 우선순위에 따라 카드에 표시할 이미지 선택
+ * 1. 영상 있으면 → YouTube 썸네일
+ * 2. 사진 있으면 → 사진
+ * 3. 둘 다 없으면 → null (기본 배경)
+ */
+function getImageUrl(
+  meta: FrontMatter,
+  username: string,
+  repoName: string
+): string | null {
+  // 1. 영상 우선 (썸네일로 표시)
+  if (meta.video) {
+    const youtubeThumbnail = getYouTubeThumbnail(meta.video);
+    if (youtubeThumbnail) return youtubeThumbnail;
+  }
+
+  // 2. 사진
+  if (meta.thumbnail) {
+    return convertToGitHubUrl(meta.thumbnail, username, repoName);
+  }
+
+  // 3. 없음
+  return null;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+
+
 
 interface Repository {
   id: number;
@@ -43,6 +175,8 @@ interface ProjectCard {
   readmePreview: string; // README.md 앞 10글자
   lastUpdated: string;
   stars: number;
+  image: string | null;        // ← 이 줄 추가!
+  videoEmbed: string | null;   // ← 이 줄 추가!
 }
 
 /**
@@ -57,7 +191,7 @@ function filterRepositories(repos: Repository[]): Repository[] {
   }
 
   // 필터링 활성화: 패턴 매칭
-  return repos.filter(r => 
+  return repos.filter(r =>
     r.name.startsWith(REPO_FILTER_PATTERN) &&
     !r.archived
   );
@@ -70,10 +204,11 @@ function filterRepositories(repos: Repository[]): Repository[] {
 async function fetchRepositories(username: string): Promise<Repository[]> {
   try {
     const response = await fetch(
-      `https://api.github.com/users/${username}/repos?type=public&per_page=100`,
+      `https://api.github.com/users/${username}/repos?type=public&per_page=50`,
       {
         headers: {
           Accept: 'application/vnd.github.v3+json',
+          Authrization: 'token ${process.env.GITHUB_TOKEN}',
         },
       }
     );
@@ -116,11 +251,11 @@ async function fetchReadme(username: string, repoName: string): Promise<string> 
           },
         }
       );
-      
+
       if (!masterResponse.ok) {
         return ''; // README가 없으면 빈 문자열 반환
       }
-      
+
       return masterResponse.text();
     }
 
@@ -137,9 +272,12 @@ async function fetchReadme(username: string, repoName: string): Promise<string> 
  */
 function extractPreview(readmeContent: string): string {
   if (!readmeContent) return '설명 없음';
-  
+
+  // YAML 프론트매터 제거
+  let content = readmeContent.replace(/^---[\s\S]*?---\n/, '');
+
   // 마크다운 문법 제거 (첫 줄)
-  const cleanContent = readmeContent
+  const cleanContent = content
     .split('\n')[0] // 첫 줄만 가져오기
     .replace(/^#+\s*/g, '') // # 제거
     .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1') // [text](url) → text
@@ -162,6 +300,8 @@ function repositoryToCard(repo: Repository): ProjectCard {
     readmePreview: '', // 나중에 채워짐
     lastUpdated: new Date(repo.pushed_at).toISOString().split('T')[0],
     stars: repo.stargazers_count,
+    image: null,
+    videoEmbed: null,
   };
 }
 
@@ -172,7 +312,7 @@ function repositoryToCard(repo: Repository): ProjectCard {
 export async function fetchProjects(): Promise<ProjectCard[]> {
   try {
     console.log(`[GitHub] Fetching repositories for user: ${GITHUB_USERNAME}`);
-    
+
     // 1. 리포지토리 목록 가져오기
     const repos = await fetchRepositories(GITHUB_USERNAME);
     console.log(`[GitHub] Found ${repos.length} repositories`);
@@ -181,11 +321,24 @@ export async function fetchProjects(): Promise<ProjectCard[]> {
     const cards = await Promise.all(
       repos.map(async (repo) => {
         const card = repositoryToCard(repo);
-        
+
         // 3. README.md 가져오기 및 미리보기 추출
         const readmeContent = await fetchReadme(GITHUB_USERNAME, repo.name);
+
+        // YAML 파싱
+        const meta = parseFrontMatter(readmeContent);
+
+        // 미리보기 추출
         card.readmePreview = extractPreview(readmeContent);
-        
+
+        // 이미지 (우선순위: 영상 썸네일 > 사진 > null)
+        card.image = getImageUrl(meta, GITHUB_USERNAME, repo.name);
+
+        // 영상 임베드 URL
+        if (meta.video) {
+          card.videoEmbed = convertToEmbedUrl(meta.video);
+        }
+
         return card;
       })
     );
