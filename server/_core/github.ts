@@ -210,7 +210,7 @@ async function fetchRepositories(username: string): Promise<Repository[]> {
       {
         headers: {
           Accept: 'application/vnd.github.v3+json',
-          Authrization: `token ${process.env.GITHUB_TOKEN}`,
+          Authorization: `token ${process.env.GITHUB_TOKEN}`,
         },
       }
     );
