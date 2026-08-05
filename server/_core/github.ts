@@ -19,7 +19,7 @@
 const GITHUB_USERNAME = 'swddoram';       // ← 대상 관리자 계정명 
 const ENABLE_REPO_FILTER = false;          // 필터링 활성화 여부 (true/false)
 const REPO_FILTER_PATTERN = 'xsbd-';      // 필터링할 리포지토리 이름 패턴
-
+const PORTFOLIO_REPO_URL = 'https://github.com/swddoram/portfolio'; // 대상 레포 URL
 // ═══════════════════════════════════════════════════════════════════════════
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -181,6 +181,16 @@ interface ProjectCard {
   videoEmbed: string | null;   // ← 이 줄 추가!
 }
 
+interface PortfolioCard {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  image: string | null;
+  filePath: string;
+  repositoryUrl: string;
+}
+
 /**
  * 리포지토리 목록 필터링
  * ENABLE_REPO_FILTER가 true면 패턴에 맞는 리포지토리만 반환
@@ -301,7 +311,7 @@ function repositoryToCard(repo: Repository): ProjectCard {
     repositoryUrl: repo.html_url,
     readmePreview: '', // 나중에 채워짐
     lastUpdated: new Date(repo.pushed_at).toISOString().split('T')[0],
-    createdAt: new Date(repo.created_at).toISOString().split('T')[0], 
+    createdAt: new Date(repo.created_at).toISOString().split('T')[0],
     stars: repo.stargazers_count,
     image: null,
     videoEmbed: null,
