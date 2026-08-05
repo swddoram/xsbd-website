@@ -19,7 +19,7 @@
 const GITHUB_USERNAME = 'swddoram';       // ← 대상 관리자 계정명 
 const ENABLE_REPO_FILTER = false;          // 필터링 활성화 여부 (true/false)
 const REPO_FILTER_PATTERN = 'xsbd-';      // 필터링할 리포지토리 이름 패턴
-const PORTFOLIO_REPO_URL = 'https://github.com/swddoram/portfolio'; // 대상 레포 URL
+export const PORTFOLIO_REPO_URL = 'https://github.com/swddoram/TEST';
 // ═══════════════════════════════════════════════════════════════════════════
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -31,6 +31,7 @@ interface FrontMatter {
   description?: string;
   thumbnail?: string;
   video?: string;
+  date?: string;
 }
 
 /**
@@ -61,6 +62,9 @@ function parseFrontMatter(content: string): FrontMatter {
 
   const videoMatch = yaml.match(/video:\s*"([^"]*)"/);
   if (videoMatch) meta.video = videoMatch[1];
+
+  const dateMatch = yaml.match(/date:\s*"([^"]*)"/);
+  if (dateMatch) meta.date = dateMatch[1];
 
   return meta;
 }
@@ -189,6 +193,7 @@ interface PortfolioCard {
   image: string | null;
   filePath: string;
   repositoryUrl: string;
+  videoEmbed?: string | null;  // ← 이 줄 추가!
 }
 
 /**
@@ -208,6 +213,17 @@ function filterRepositories(repos: Repository[]): Repository[] {
     !r.archived
   );
 }
+
+/**
+ * GitHub 리포 URL에서 owner/repo 추출
+ * https://github.com/swddoram/portfolio → { owner: 'swddoram', repo: 'portfolio' }
+ */
+function parseRepoUrl(url: string): { owner: string; repo: string } {
+  const match = url.match(/github\.com\/([^\/]+)\/([^\/]+)/);
+  if (!match) throw new Error('Invalid GitHub URL');
+  return { owner: match[1], repo: match[2] };
+}
+
 
 /**
  * GitHub API에서 리포지토리 목록 가져오기
@@ -236,6 +252,137 @@ async function fetchRepositories(username: string): Promise<Repository[]> {
     throw error;
   }
 }
+
+/**
+ * 리포지토리 내 MD 파일 목록 조회
+ */
+async function fetchPortfolioMarkdownFiles(
+  owner: string,
+  repo: string
+): Promise<string[]> {
+  try {
+    const response = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/contents`,
+      {
+        headers: {
+          Accept: 'application/vnd.github.v3+json',
+          Authorization: `token ${process.env.GITHUB_TOKEN}`,
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(`GitHub API error: ${response.status}`);
+    }
+
+    const files: any[] = await response.json();
+    return files
+      .filter((file) => file.name.endsWith('.md') && file.name !== 'README.md')
+      .map((file) => file.name);
+  } catch (error) {
+    console.error('[Portfolio] Failed to fetch markdown files:', error);
+    throw error;
+  }
+}
+
+/**
+ * MD 파일 raw 콘텐츠 조회
+ */
+
+/**
+ * MD 파일 raw 콘텐츠 조회
+ */
+async function fetchMarkdownContent(
+  owner: string,
+  repo: string,
+  fileName: string
+): Promise<string> {
+  try {
+    const response = await fetch(
+      `https://raw.githubusercontent.com/${owner}/${repo}/main/${fileName}`,
+      {
+        headers: {
+          Accept: 'application/vnd.github.v3.raw',
+        },
+      }
+    );
+
+    if (!response.ok) {
+      return ''; // 파일이 없으면 빈 문자열
+    }
+
+    return response.text();
+  } catch (error) {
+    console.error(`[Portfolio] Failed to fetch ${fileName}:`, error);
+    return '';
+  }
+}
+
+/**
+ * 포트폴리오 카드 생성
+ */
+export async function fetchPortfolioCards(
+  repoUrl: string
+): Promise<PortfolioCard[]> {
+  try {
+    console.log(`[Portfolio] Fetching portfolio from: ${repoUrl}`);
+
+    const { owner, repo } = parseRepoUrl(repoUrl);
+    const mdFiles = await fetchPortfolioMarkdownFiles(owner, repo);
+    console.log(`[Portfolio] Found ${mdFiles.length} portfolio files`);
+
+    const cards = await Promise.all(
+      mdFiles.map(async (fileName) => {
+        const content = await fetchMarkdownContent(owner, repo, fileName);
+        const meta = parseFrontMatter(content);
+
+        return {
+          id: fileName.replace('.md', ''),
+          title: meta.title || fileName,
+          description: meta.description || extractPreview(content),
+          date: meta.date || new Date().toISOString().split('T')[0],
+          image: meta.thumbnail
+            ? convertToGitHubUrl(meta.thumbnail, owner, repo)
+            : null,
+          filePath: fileName,
+          repositoryUrl: repoUrl,
+          videoEmbed: meta.video ? convertToEmbedUrl(meta.video) : null,  // ← 이 줄 추가!
+
+        } as PortfolioCard;
+      })
+    );
+
+    console.log(`[Portfolio] Successfully created ${cards.length} portfolio cards`);
+    return cards;
+  } catch (error) {
+    console.error('[Portfolio] Failed to fetch portfolio cards:', error);
+    throw error;
+  }
+}
+
+/**
+ * 단일 포트폴리오 MD 상세 조회
+ */
+export async function fetchPortfolioDetail(
+  repoUrl: string,
+  fileName: string
+): Promise<string> {
+  try {
+    const { owner, repo } = parseRepoUrl(repoUrl);
+    let content = await fetchMarkdownContent(owner, repo, fileName);
+
+    // YAML 프론트매터 제거
+    content = content.replace(/^---[\s\S]*?---\n/, '');
+
+    return content;
+  } catch (error) {
+    console.error('[Portfolio] Failed to fetch portfolio detail:', error);
+    return '';
+  }
+}
+
+
+
 
 /**
  * README.md 파일 내용 가져오기

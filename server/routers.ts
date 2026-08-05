@@ -9,7 +9,13 @@ import { getDb, saveProducts, saveCases, saveInsights, saveInvestorInfo } from "
 import { adminCredentials } from "../drizzle/schema";
 import { eq } from "drizzle-orm";
 import crypto from "crypto";
-import { fetchProjects, fetchProjectDetail } from "./_core/github";
+import { 
+  fetchProjects, 
+  fetchProjectDetail,
+  fetchPortfolioCards,      // ← 추가
+  fetchPortfolioDetail,     // ← 추가
+  PORTFOLIO_REPO_URL        // ← 추가
+} from './_core/github';
 
 export const appRouter = router({
   system: systemRouter,
@@ -226,6 +232,29 @@ export const appRouter = router({
             data: '',
             error: 'Failed to fetch project details from GitHub',
           };
+        }
+      }),
+  }),
+
+  portfolio: router({
+    getCards: publicProcedure
+      .query(async () => {
+        try {
+          const cards = await fetchPortfolioCards(PORTFOLIO_REPO_URL);
+          return { success: true, data: cards };
+        } catch (error) {
+          return { success: false, data: [], error: 'Failed to fetch portfolio cards' };
+        }
+      }),
+    
+    getDetail: publicProcedure
+      .input(z.object({ fileName: z.string() }))
+      .query(async ({ input }) => {
+        try {
+          const content = await fetchPortfolioDetail(PORTFOLIO_REPO_URL, input.fileName);
+          return { success: true, data: content };
+        } catch (error) {
+          return { success: false, data: '', error: 'Failed to fetch portfolio detail' };
         }
       }),
   }),

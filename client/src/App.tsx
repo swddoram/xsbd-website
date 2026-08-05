@@ -13,6 +13,8 @@ import InsightDetail from "./pages/InsightDetail";
 import Admin from "./pages/Admin";
 import AdminLogin from "./pages/AdminLogin";
 import Test from "./pages/Test";
+import Portfolio from "./pages/Portfolio";
+
 function Router() {
   // make sure to consider if you need authentication for certain routes
   return (
@@ -26,8 +28,10 @@ function Router() {
       <Route path="/test" component={Test} />
       <Route path="/admin-login" component={AdminLogin} />
       <Route path="/admin" component={Admin} />
+      <Route path="/portfolio" component={Portfolio} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
+
     </Switch>
   );
 }

@@ -357,6 +357,7 @@ export const NAV_ITEMS = [
   { label: "인사이트", href: "/insights" },
   { label: "투자자/언론", href: "/investor" },
   { label: "Test", href: "/test" },
+  { label: "Portfolio", href: "/portfolio" },
 
 ];
 
